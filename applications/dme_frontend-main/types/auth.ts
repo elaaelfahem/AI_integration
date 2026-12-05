@@ -161,6 +161,13 @@ export interface UserManagementSummary {
 export type ClientCategory = 'BRONZE' | 'SILVER' | 'GOLD' | 'DIAMOND';
 
 export interface Company {
+  ai_context?: {
+    scoring?: { ready_for_offer_recommendation?: boolean };
+    offer_recommendation?: {
+      recommendations?: { offer_id?: string; offer_name: string }[];
+      warnings?: string[];
+    };
+  } | null;
   id: string;
   name: string;
   sector: string | null;
@@ -287,9 +294,40 @@ export interface Prospect {
   addedAt: string;
   status: ProspectingEntryStatus;
   shortlisted: boolean;
+  enrichment?: {
+    qualificationStatus?: string;
+    offerReady?: boolean;
+    scoreVersion?: string | null;
+    researchStatus?: string | null;
+    osmFacts?: { field: string; value: string; source_url: string }[];
+    locationLeads?: {
+      reported_address: string;
+      reported_city: string;
+      source_url: string;
+      retrieved_at: string;
+      published_at: string | null;
+    }[];
+    evidence?: Array<{field:string;value:string;source_url:string;retrieved_at:string;uncertainty:string}>;
+    publicMentions?: Array<{title:string;source_url:string;retrieved_at:string;published_at?:string|null;source_category?:string;uncertainty:string}>;
+    website: string | null;
+    phones: string[];
+    emails: string[];
+    employeeCount: number | null;
+    employeeRange: string | null;
+    employeeSizeSource: string | null;
+    profileScope?: 'brand' | 'company';
+    contactEvidence: Array<{ field: string; value: string; source_url: string; source_name?: string; retrieved_at?: string }>;
+    websiteEvidence: string | null;
+  };
 }
 
 export interface ProspectingCriteria {
+  suppliedCompanies?: Array<{name: string; website?: string; location?: string}>;
+  targetCompanies?: number;
+  target_met?: boolean;
+  stage?: string;
+  search_page?: number;
+  progress?: { completed: number; total: number };
   sector: string | null;
   governorate: string | null;
   employeeRange: '10-50' | '50-250' | '250+' | null;
@@ -311,6 +349,7 @@ export interface ProspectingRun {
     sector: string | null;
     governorate: string | null;
     score: number | null;
+    scoring?: { qualification_status?: string; ready_for_offer_recommendation?: boolean };
   }>;
 }
 
